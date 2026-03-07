@@ -23,15 +23,15 @@ import pytest
 import numpy as np
 
 
-@pytest.mark.parametrize("dim, degree", [(dim, degree)
-                                         for dim in range(1, 4)
-                                         for degree in range(6)])
+@pytest.mark.parametrize(
+    "dim, degree", [(dim, degree) for dim in range(1, 4) for degree in range(6)]
+)
 def test_basis_values(dim, degree):
     """Ensure that integrating a simple monomial produces the expected results."""
     from FIAT import ufc_cell, make_quadrature
     from FIAT.discontinuous_pc import DPC
 
-    cell = np.array([None, 'interval', 'quadrilateral', 'hexahedron'])
+    cell = np.array([None, "interval", "quadrilateral", "hexahedron"])
     s = ufc_cell(cell[dim])
     q = make_quadrature(s, degree + 1)
 
@@ -39,13 +39,13 @@ def test_basis_values(dim, degree):
     tab = fe.tabulate(0, q.pts)[(0,) * dim]
 
     for test_degree in range(degree + 1):
-        coefs = [n(lambda x: x[0]**test_degree) for n in fe.dual.nodes]
-        integral = np.float(np.dot(coefs, np.dot(tab, q.wts)))
-        reference = np.dot([x[0]**test_degree
-                            for x in q.pts], q.wts)
+        coefs = [n(lambda x: x[0] ** test_degree) for n in fe.dual.nodes]
+        integral = float(np.dot(coefs, np.dot(tab, q.wts)))
+        reference = np.dot([x[0] ** test_degree for x in q.pts], q.wts)
         assert np.isclose(integral, reference, rtol=1e-14)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     import os
+
     pytest.main(os.path.abspath(__file__))
